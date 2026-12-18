@@ -1,0 +1,5 @@
+# name          | material description                                          | seed | size | PBR overrides
+brick_wall      | weathered red brick wall with grey mortar                     | 1234 |      | height_invert=true
+cobblestone     | old wet cobblestone street, rounded granite stones, dark gaps | 21
+forest_floor    | forest floor with moss, pine needles, twigs and small stones  | 7
+rusted_metal    | rusted painted steel plate with flaking blue paint and rivets | 99   |      | roughness_base=0.7

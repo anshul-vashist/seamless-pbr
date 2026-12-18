@@ -1,0 +1,339 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "_meta": {
+   "title": "Load FLUX.2 Klein 4B"
+  },
+  "inputs": {
+   "unet_name": "flux-2-klein-4b-fp8.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "_meta": {
+   "title": "Load Qwen3 text encoder"
+  },
+  "inputs": {
+   "clip_name": "qwen_3_4b.safetensors",
+   "type": "flux2"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "Load FLUX.2 VAE"
+  },
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "VFXTex_TexturePrompt",
+  "_meta": {
+   "title": "Texture prompt"
+  },
+  "inputs": {
+   "material": "weathered red brick wall with grey mortar",
+   "style": "albedo scan",
+   "extra": ""
+  }
+ },
+ "5": {
+  "class_type": "CLIPTextEncode",
+  "_meta": {
+   "title": "Encode prompt"
+  },
+  "inputs": {
+   "text": [
+    "4",
+    0
+   ],
+   "clip": [
+    "2",
+    0
+   ]
+  }
+ },
+ "6": {
+  "class_type": "ConditioningZeroOut",
+  "_meta": {
+   "title": "Empty negative"
+  },
+  "inputs": {
+   "conditioning": [
+    "5",
+    0
+   ]
+  }
+ },
+ "9": {
+  "class_type": "Flux2Scheduler",
+  "_meta": {
+   "title": "Schedule (4 steps, distilled)"
+  },
+  "inputs": {
+   "steps": 4,
+   "width": 1024,
+   "height": 1024
+  }
+ },
+ "10": {
+  "class_type": "KSamplerSelect",
+  "_meta": {
+   "title": "Sampler"
+  },
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "11": {
+  "class_type": "RandomNoise",
+  "_meta": {
+   "title": "Seed"
+  },
+  "inputs": {
+   "noise_seed": 1234
+  }
+ },
+ "12": {
+  "class_type": "EmptyFlux2LatentImage",
+  "_meta": {
+   "title": "Empty latent"
+  },
+  "inputs": {
+   "width": 1024,
+   "height": 1024,
+   "batch_size": 1
+  }
+ },
+ "20": {
+  "class_type": "CFGGuider",
+  "_meta": {
+   "title": "Guider"
+  },
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "positive": [
+    "5",
+    0
+   ],
+   "negative": [
+    "6",
+    0
+   ],
+   "cfg": 1.0
+  }
+ },
+ "21": {
+  "class_type": "SamplerCustomAdvanced",
+  "_meta": {
+   "title": "Sample"
+  },
+  "inputs": {
+   "noise": [
+    "11",
+    0
+   ],
+   "guider": [
+    "20",
+    0
+   ],
+   "sampler": [
+    "10",
+    0
+   ],
+   "sigmas": [
+    "9",
+    0
+   ],
+   "latent_image": [
+    "12",
+    0
+   ]
+  }
+ },
+ "7": {
+  "class_type": "VFXTex_SeamlessModel",
+  "_meta": {
+   "title": "Seamless model (tiling)"
+  },
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "mode": "blend4",
+   "axes": "both",
+   "seed": 0
+  }
+ },
+ "50": {
+  "class_type": "CFGGuider",
+  "_meta": {
+   "title": "Guider"
+  },
+  "inputs": {
+   "model": [
+    "7",
+    0
+   ],
+   "positive": [
+    "5",
+    0
+   ],
+   "negative": [
+    "6",
+    0
+   ],
+   "cfg": 1.0
+  }
+ },
+ "51": {
+  "class_type": "SamplerCustomAdvanced",
+  "_meta": {
+   "title": "Sample"
+  },
+  "inputs": {
+   "noise": [
+    "11",
+    0
+   ],
+   "guider": [
+    "50",
+    0
+   ],
+   "sampler": [
+    "10",
+    0
+   ],
+   "sigmas": [
+    "9",
+    0
+   ],
+   "latent_image": [
+    "12",
+    0
+   ]
+  }
+ },
+ "30": {
+  "class_type": "VAEDecode",
+  "_meta": {
+   "title": "Plain VAE decode"
+  },
+  "inputs": {
+   "samples": [
+    "21",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "31": {
+  "class_type": "VFXTex_SeamlessVAEDecode",
+  "_meta": {
+   "title": "Seamless VAE decode"
+  },
+  "inputs": {
+   "samples": [
+    "51",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "pad": 4,
+   "axes": "both"
+  }
+ },
+ "32": {
+  "class_type": "VFXTex_SeamCheckFix",
+  "_meta": {
+   "title": "Seam check plain"
+  },
+  "inputs": {
+   "image": [
+    "30",
+    0
+   ],
+   "fix": "none",
+   "strength": 1.0,
+   "tiles": 2
+  }
+ },
+ "33": {
+  "class_type": "VFXTex_SeamCheckFix",
+  "_meta": {
+   "title": "Seam check seamless"
+  },
+  "inputs": {
+   "image": [
+    "31",
+    0
+   ],
+   "fix": "none",
+   "strength": 1.0,
+   "tiles": 2
+  }
+ },
+ "40": {
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Save plain offset"
+  },
+  "inputs": {
+   "images": [
+    "32",
+    2
+   ],
+   "filename_prefix": "texturegen/ab_plain_offset"
+  }
+ },
+ "41": {
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Save seamless offset"
+  },
+  "inputs": {
+   "images": [
+    "33",
+    2
+   ],
+   "filename_prefix": "texturegen/ab_seamless_offset"
+  }
+ },
+ "42": {
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Save plain tiled"
+  },
+  "inputs": {
+   "images": [
+    "32",
+    1
+   ],
+   "filename_prefix": "texturegen/ab_plain_tiled"
+  }
+ },
+ "43": {
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Save seamless tiled"
+  },
+  "inputs": {
+   "images": [
+    "33",
+    1
+   ],
+   "filename_prefix": "texturegen/ab_seamless_tiled"
+  }
+ }
+}

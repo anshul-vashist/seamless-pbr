@@ -1,0 +1,339 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "_meta": {
+   "title": "Load FLUX.2 Klein 4B"
+  },
+  "inputs": {
+   "unet_name": "flux-2-klein-4b-fp8.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "_meta": {
+   "title": "Load Qwen3 text encoder"
+  },
+  "inputs": {
+   "clip_name": "qwen_3_4b.safetensors",
+   "type": "flux2"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "Load FLUX.2 VAE"
+  },
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "VFXTex_TexturePrompt",
+  "_meta": {
+   "title": "Texture prompt"
+  },
+  "inputs": {
+   "material": "weathered red brick wall with grey mortar",
+   "style": "albedo scan",
+   "extra": ""
+  }
+ },
+ "5": {
+  "class_type": "CLIPTextEncode",
+  "_meta": {
+   "title": "Encode prompt"
+  },
+  "inputs": {
+   "text": [
+    "4",
+    0
+   ],
+   "clip": [
+    "2",
+    0
+   ]
+  }
+ },
+ "6": {
+  "class_type": "ConditioningZeroOut",
+  "_meta": {
+   "title": "Empty negative"
+  },
+  "inputs": {
+   "conditioning": [
+    "5",
+    0
+   ]
+  }
+ },
+ "9": {
+  "class_type": "Flux2Scheduler",
+  "_meta": {
+   "title": "Schedule (4 steps, distilled)"
+  },
+  "inputs": {
+   "steps": 4,
+   "width": 1024,
+   "height": 1024
+  }
+ },
+ "10": {
+  "class_type": "KSamplerSelect",
+  "_meta": {
+   "title": "Sampler"
+  },
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "11": {
+  "class_type": "RandomNoise",
+  "_meta": {
+   "title": "Seed"
+  },
+  "inputs": {
+   "noise_seed": 1234
+  }
+ },
+ "12": {
+  "class_type": "EmptyFlux2LatentImage",
+  "_meta": {
+   "title": "Empty latent"
+  },
+  "inputs": {
+   "width": 1024,
+   "height": 1024,
+   "batch_size": 1
+  }
+ },
+ "7": {
+  "class_type": "VFXTex_SeamlessModel",
+  "_meta": {
+   "title": "Seamless model (tiling)"
+  },
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "mode": "blend4",
+   "axes": "both",
+   "seed": 0
+  }
+ },
+ "20": {
+  "class_type": "CFGGuider",
+  "_meta": {
+   "title": "Guider"
+  },
+  "inputs": {
+   "model": [
+    "7",
+    0
+   ],
+   "positive": [
+    "5",
+    0
+   ],
+   "negative": [
+    "6",
+    0
+   ],
+   "cfg": 1.0
+  }
+ },
+ "21": {
+  "class_type": "SamplerCustomAdvanced",
+  "_meta": {
+   "title": "Sample"
+  },
+  "inputs": {
+   "noise": [
+    "11",
+    0
+   ],
+   "guider": [
+    "20",
+    0
+   ],
+   "sampler": [
+    "10",
+    0
+   ],
+   "sigmas": [
+    "9",
+    0
+   ],
+   "latent_image": [
+    "12",
+    0
+   ]
+  }
+ },
+ "30": {
+  "class_type": "VFXTex_SeamlessVAEDecode",
+  "_meta": {
+   "title": "Seamless VAE decode"
+  },
+  "inputs": {
+   "samples": [
+    "21",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "pad": 4,
+   "axes": "both"
+  }
+ },
+ "31": {
+  "class_type": "VFXTex_SeamCheckFix",
+  "_meta": {
+   "title": "Seam check"
+  },
+  "inputs": {
+   "image": [
+    "30",
+    0
+   ],
+   "fix": "none",
+   "strength": 1.0,
+   "tiles": 2
+  }
+ },
+ "32": {
+  "class_type": "VFXTex_PBRMaps",
+  "_meta": {
+   "title": "PBR maps from texture"
+  },
+  "inputs": {
+   "image": [
+    "31",
+    0
+   ],
+   "delight": 0.8,
+   "light_radius": 0.08,
+   "height_fine": 0.3,
+   "height_medium": 0.5,
+   "height_large": 0.2,
+   "height_blur": 0.5,
+   "normal_strength": 2.0,
+   "bump_radius": 2.0,
+   "ao_strength": 1.0,
+   "ao_radius": 0.02,
+   "roughness_base": 0.6,
+   "roughness_contrast": 0.5,
+   "roughness_cavity": 0.2,
+   "specular_level": 0.5,
+   "specular_cavity": 0.6,
+   "metallic": 0.0,
+   "diffuse_ao": 0.5,
+   "height_invert": true,
+   "roughness_invert": false,
+   "normal_format": "OpenGL"
+  }
+ },
+ "33": {
+  "class_type": "VFXTex_PBRPreview",
+  "_meta": {
+   "title": "Lookdev preview"
+  },
+  "inputs": {
+   "pbr": [
+    "32",
+    0
+   ],
+   "sphere_repeats": 2.0,
+   "plane_tiles": 3,
+   "light_elevation": 12.0,
+   "size": 640
+  }
+ },
+ "34": {
+  "class_type": "VFXTex_ExportPBR",
+  "_meta": {
+   "title": "Export PBR set + Karma material"
+  },
+  "inputs": {
+   "pbr": [
+    "32",
+    0
+   ],
+   "name": "brick_wall",
+   "subfolder": "textures",
+   "naming": "{name}_{map}",
+   "bit_depth_16": true,
+   "displacement_exr": true,
+   "houdini_material": true,
+   "displacement_scale": 0.02
+  }
+ },
+ "40": {
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Save texture"
+  },
+  "inputs": {
+   "images": [
+    "31",
+    0
+   ],
+   "filename_prefix": "texturegen/brick_texture"
+  }
+ },
+ "41": {
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Save 2x2 tile check"
+  },
+  "inputs": {
+   "images": [
+    "31",
+    1
+   ],
+   "filename_prefix": "texturegen/brick_tiled"
+  }
+ },
+ "42": {
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Save contact sheet"
+  },
+  "inputs": {
+   "images": [
+    "32",
+    7
+   ],
+   "filename_prefix": "texturegen/brick_sheet"
+  }
+ },
+ "43": {
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Save sphere"
+  },
+  "inputs": {
+   "images": [
+    "33",
+    0
+   ],
+   "filename_prefix": "texturegen/brick_sphere"
+  }
+ },
+ "44": {
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Save tiled plane"
+  },
+  "inputs": {
+   "images": [
+    "33",
+    1
+   ],
+   "filename_prefix": "texturegen/brick_plane"
+  }
+ }
+}
